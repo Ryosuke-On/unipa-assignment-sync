@@ -35,5 +35,10 @@ async function postToGAS(assignments) {
     body: JSON.stringify({ assignments, reminders })
   });
 
-  return response.json();
+  const result = await response.json();
+  // GAS はエラー時も HTTP 200 を返すので、本文の status で判定する
+  if (result.status !== "success") {
+    throw new Error(result.message || "GAS でエラーが発生しました。");
+  }
+  return result;
 }
