@@ -1,0 +1,16 @@
+{
+  "name": "unipa-assignment-sync",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "test:unit": "c8 --include=gas/** --extension=.gs --reporter=text --reporter=html node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "c8": "^12.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
+}

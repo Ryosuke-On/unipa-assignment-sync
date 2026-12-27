@@ -213,10 +213,13 @@ function parseDateText(dateText) {
   if (match) {
     const [, month, day, hour, minute] = match;
     const now = new Date();
-    // 実行時の年を使用
-    return new Date(
-      now.getFullYear(), parseInt(month, 10) - 1, parseInt(day, 10),
+    // 前年・今年・翌年のうち、実行時に最も近い日時を使用（年末年始対策）
+    const candidates = [-1, 0, 1].map(offset => new Date(
+      now.getFullYear() + offset, parseInt(month, 10) - 1, parseInt(day, 10),
       parseInt(hour, 10), parseInt(minute, 10)
+    ));
+    return candidates.reduce((best, d) =>
+      Math.abs(d - now) < Math.abs(best - now) ? d : best
     );
   }
   
@@ -287,7 +290,7 @@ function deleteCalendarEvent(calendar, eventId) {
       event.deleteEvent();
       return true;
     }
-  } catch (e) {
+  } catch {
     // Event might already be deleted
   }
   return false;
@@ -323,7 +326,7 @@ function syncAssignments(assignments, reminders) {
     if (rowNum !== -1) {
       // === 既存の課題 ===
       const existingData = sheet.getRange(rowNum, 1, 1, 8).getValues()[0];
-      const eventId = existingData[2];
+      let eventId = existingData[2];
 
       // ステータス、締切、最終同期、未提出フラグを更新
       const parsedDeadline = tryParseDate(deadline) || deadline;
@@ -418,7 +421,6 @@ function updateDashboard(assignmentSheet) {
   for (const row of data) {
     const groupName = row[3].toString();
     const assignmentName = row[4].toString();
-    const deadlineRaw = row[5].toString();
     const status = row[6].toString();
 
     // 講義別集計の初期化
